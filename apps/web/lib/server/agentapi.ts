@@ -223,7 +223,8 @@ export async function runViaAgentApi(input: {
     const sent =
       chain === "near"
         ? await demo.api.transfer(demo.agentId, demo.grant, { asset: AGENT_USDC, amount, recipient }, key)
-        : await demo.api.withdraw(demo.agentId, demo.grant, { asset: AGENT_USDC, amount, chain, recipient }, key);
+        : // The demo wallet's USDC is in its public balance, which the API now only lets out with confidential: false.
+          await demo.api.withdraw(demo.agentId, demo.grant, { asset: AGENT_USDC, amount, chain, recipient, confidential: false }, key);
     // A transfer can first report UNCERTAIN while it is confirmed; wait for the final word (up to 45 s).
     const settled = ["PROCESSING", "QUEUED", "UNCERTAIN"].includes(sent.status) ? await demo.api.settle(sent.correlation_id, 45_000) : sent;
     outcome.execution = {

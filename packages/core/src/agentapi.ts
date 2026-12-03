@@ -170,7 +170,7 @@ export class AgentApi {
   withdraw(
     agentId: string,
     grant: string,
-    body: { asset: string; amount: string; chain: string; recipient: string; memo?: string; dry?: boolean },
+    body: { asset: string; amount: string; chain: string; recipient: string; memo?: string; dry?: boolean; confidential?: boolean },
     idempotencyKey: string,
   ) {
     return this.request<StatusResponse & { dry?: boolean; quote?: unknown; warnings?: { code: string; detail?: string }[] }>("POST", `/v1/agents/${agentId}/withdraw`, {
