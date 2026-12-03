@@ -103,6 +103,7 @@ function approvalFor(op: Record<string, unknown>): Approval {
     op_canonical,
     wallet_pubkey: WALLET_PUBKEY,
     expires_at: "",
+    valid_until: "",
   };
 }
 

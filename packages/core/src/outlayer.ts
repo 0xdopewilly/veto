@@ -26,6 +26,8 @@ export interface Approval {
   /** "ed25519:<64 hex>"; the hex is the wallet's implicit NEAR account. */
   wallet_pubkey: string;
   expires_at: string;
+  /** Unix seconds of `expires_at`; every vote signs it, and none counts from then on. */
+  valid_until: string;
 }
 
 export class OutLayer {
@@ -57,7 +59,7 @@ export class OutLayer {
   async vote(verb: "approve" | "reject", approval: Approval, approver: { accountId: string; key: KeyPairString }, reason?: string) {
     const signer = new KeyPairSigner(KeyPair.fromString(approver.key));
     const nonce = crypto.getRandomValues(new Uint8Array(32));
-    const message = `${verb}:${approval.id}:${approval.wallet_pubkey}:${approval.request_hash}`;
+    const message = `${verb}:${approval.id}:${approval.wallet_pubkey}:${approval.request_hash}:${approval.valid_until}`;
     const signed = await signer.signNep413Message(approver.accountId, { message, recipient: this.contract, nonce });
     return this.call<{ status: string; request_id?: string }>("POST", `/wallet/v1/${verb}/${encodeURIComponent(approval.id)}`, {
       body: {
